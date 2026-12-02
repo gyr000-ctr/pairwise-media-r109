@@ -20,7 +20,7 @@ def _c():
 
 CASES = [
     ("transfer", lambda: isinstance(_c().transfer(S, RIMG), list)),
-    ("identity", lambda: all(abs(a - b) < 1e-9 for ra, rb in zip(_c().transfer(S, S), S) for a, b in zip(ra, rb))),
+    ("identity", lambda: all(abs(a - b) < 1e-9 for ra, rb in zip(_c().transfer(S, S), S) for pa, pb in zip(ra, rb) for a, b in zip(pa, pb))),
     ("cholesky", lambda: isinstance(_c().cholesky([[2.0, 0.5], [0.5, 2.0]]), list)),
     ("mean", lambda: isinstance(_c().mean_diff(S, RIMG), float)),
     ("cov", lambda: isinstance(_c().cov_diff(S, RIMG), float)),
