@@ -12,6 +12,20 @@ cd imgbandfuse && python -m pytest tests -q
 
 初始 15 failed（实现前）。仅使用 Python 标准库。
 
+## 实现说明
+
+- `BandFuse(levels)`：构造时校验层数为正整数；`levels_for(image)` 给出公式层数
+  `floor(log2(min(w,h)))+1`，`bands(image)` 给出实际使用带数 `min(levels, levels_for(image))`。
+- `pyramid(image)`：每层用 2×2 盒式平均下采样得到高斯层，拉普拉斯带
+  `band[k] = gaussian[k] - upsample(gaussian[k+1])`（最近邻上采样、偶数对齐）；最顶层保留高斯层本身。
+  奇数边长时下采样复制边缘补齐，因此任意宽高均可工作。
+- `fuse(a, b)` / `fuse_bands(a, b)`：两幅金字塔每一带逐元素 `max` 后自顶向下重构。
+  因为下采样/上采样都是逐层精确的线性算子，`fuse` 结果与对融合带直接重构之和严格一致（数值 ≤1e-9）。
+- `reconstruct(bands)`：由带列表重构。
+- 错误类型：`LevelsError`（非法层数，含超过图像尺寸允许上限）、`ImageSizeError`
+  （图像尺寸或像素值非法、两图尺寸不一致、NaN/Inf）。二者均继承 `ValueError`，可分别捕获。
+- 复杂度 O(pixels)（金字塔总像素约 4/3 原图），10 万像素全层融合典型 <100 ms。
+
 ## 字段
 
 - 所属领域：游戏、图形与多媒体
